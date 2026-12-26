@@ -1,0 +1,2648 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Track free trial end dates, renewal charges, and cancel links — export a 2-day advance .ics calendar reminder in one tap. Local-only, zero ads, offline ready.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Trial Countdown">
+  <meta property="og:description" content="Track free trial end dates, renewal charges, and cancel links — export a 2-day advance .ics calendar reminder in one tap. Local-only, zero ads, offline ready.">
+  <title>Trial Countdown</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --surface-alt: #eeebe2;
+  --ink: #263029;
+  --muted: #556159;
+  --accent: #345747;
+  --accent-hover: #284437;
+  --line: #dad8cd;
+  --urgent: #9e3f27;
+  --urgent-bg: #f6e8e3;
+  --soon: #7a5414;
+  --soon-bg: #f4ecda;
+  --safe: #2c5240;
+  --safe-bg: #e5eee8;
+  --done: #565e58;
+  --done-bg: #ebebE3;
+  --danger: #9c3424;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --tap-min: 44px;
+  --top-gap: 28px;
+  font: 100%/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  color-scheme: light;
+}
+
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(24px, 4.5svh, 52px); }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 18px; }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding:
+    calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+    max(16px, env(safe-area-inset-right))
+    max(28px, env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+  overflow-x: hidden;
+}
+
+.shell {
+  width: min(100%, 56rem);
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Header */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.brand-group {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  min-width: 0;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(1.25rem, 3.2vw, 1.5rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.version-line {
+  font-size: 0.82rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  user-select: text;
+  white-space: nowrap;
+}
+
+.beta-tag, .author-tag {
+  color: #626d65;
+  font-weight: 400;
+}
+
+/* Buttons */
+button, select, input, #offline {
+  font: inherit;
+  color: inherit;
+  touch-action: manipulation;
+}
+
+button, #offline {
+  cursor: pointer;
+}
+
+button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+button:active {
+  filter: brightness(0.92);
+}
+
+.icon-btn {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 1.15rem;
+  font-weight: 600;
+  flex: 0 0 auto;
+}
+
+.help-btn {
+  font-size: 1.05rem;
+}
+
+.btn-primary {
+  min-height: var(--tap-min);
+  padding: 10px 18px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+.btn-primary:hover {
+  background: var(--accent-hover);
+}
+
+.btn-secondary {
+  min-height: var(--tap-min);
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.btn-secondary:hover {
+  background: var(--surface-alt);
+}
+
+.btn-ghost {
+  min-height: var(--tap-min);
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 0.92rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.btn-ghost:hover {
+  background: var(--surface-alt);
+  border-color: var(--line);
+}
+
+.btn-ghost[disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-danger-ghost {
+  min-height: var(--tap-min);
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--danger);
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.btn-danger-ghost:hover {
+  background: var(--urgent-bg);
+}
+
+.btn-danger {
+  min-height: var(--tap-min);
+  padding: 8px 16px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--danger);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* Main */
+main {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Summary Hero */
+.summary-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.summary-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.summary-eyebrow {
+  font-size: 0.84rem;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.summary-amount {
+  font-size: clamp(1.65rem, 5vw, 2.2rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.summary-meta {
+  font-size: 0.9rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.summary-breakdown {
+  font-size: 0.82rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Toolbar */
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.tabs {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-alt);
+  gap: 2px;
+}
+
+.tab-btn {
+  min-height: 40px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.92rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tab-btn.is-active {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgba(38, 48, 41, 0.08);
+}
+
+.tab-count {
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.sample-banner {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-alt);
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+/* Trial List */
+.trial-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.trial-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr) 324px;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  border-inline-start: 4px solid var(--safe);
+}
+
+.trial-card[data-urgency="urgent"] { border-inline-start-color: var(--urgent); }
+.trial-card[data-urgency="soon"] { border-inline-start-color: var(--soon); }
+.trial-card[data-urgency="safe"] { border-inline-start-color: var(--safe); }
+.trial-card[data-urgency="canceled"] {
+  border-inline-start-color: var(--done);
+  opacity: 0.88;
+}
+
+.countdown-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 8px 6px;
+  border-radius: var(--radius-sm);
+  background: var(--safe-bg);
+  color: var(--safe);
+  min-height: 64px;
+  font-variant-numeric: tabular-nums;
+}
+
+.trial-card[data-urgency="urgent"] .countdown-box {
+  background: var(--urgent-bg);
+  color: var(--urgent);
+}
+.trial-card[data-urgency="soon"] .countdown-box {
+  background: var(--soon-bg);
+  color: var(--soon);
+}
+.trial-card[data-urgency="canceled"] .countdown-box {
+  background: var(--done-bg);
+  color: var(--done);
+}
+
+.countdown-num {
+  font-size: 1.55rem;
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+.countdown-unit {
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.25;
+  margin-top: 2px;
+}
+
+.trial-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.trial-title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 10px;
+  flex-wrap: wrap;
+}
+
+.trial-name {
+  font-size: 1.04rem;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.trial-price {
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.trial-meta {
+  font-size: 0.85rem;
+  color: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.trial-meta .is-passed {
+  color: var(--urgent);
+  font-weight: 600;
+}
+
+.trial-note {
+  margin: 2px 0 0;
+  font-size: 0.83rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.trial-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+}
+
+.card-btn {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.card-btn:hover {
+  background: var(--surface-alt);
+}
+
+.card-btn-ics {
+  border-color: #b7c8be;
+  background: var(--safe-bg);
+  color: var(--safe);
+}
+
+.card-btn-ics:hover {
+  background: #d8e5dd;
+}
+
+.card-btn-icon {
+  padding: 0;
+  width: var(--tap-min);
+}
+
+/* Empty State */
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.empty-title {
+  margin: 0 0 6px;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.empty-desc {
+  margin: 0 auto 16px;
+  max-width: 28rem;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+.empty-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Dialogs */
+dialog {
+  color: var(--ink);
+  width: min(94vw, 30rem);
+  max-height: 88dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+  box-shadow: 0 20px 50px rgba(38, 48, 41, 0.16);
+}
+
+dialog::backdrop {
+  background: rgba(38, 45, 41, 0.35);
+}
+
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+dialog h2 {
+  margin: 0;
+  font-size: 1.2rem;
+  line-height: 1.3;
+}
+
+dialog h3 {
+  margin: 14px 0 6px;
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+dialog p {
+  margin: 0 0 8px;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+/* Trial Form */
+.trial-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.field label {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.field input,
+.field select {
+  width: 100%;
+  min-height: var(--tap-min);
+  padding: 8px 11px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: #ffffff;
+  font-size: 1rem;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 10px;
+}
+
+.field-row-3 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.9fr) minmax(0, 1fr);
+  gap: 10px;
+}
+
+.form-error {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--urgent-bg);
+  color: var(--urgent);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.dialog-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+
+.dialog-actions-spacer {
+  flex: 1;
+}
+
+/* Help Modal */
+.help-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.share-btn {
+  flex: 1 1 auto;
+}
+
+.lang-control {
+  display: inline-flex;
+  align-items: center;
+}
+
+#language {
+  min-width: max(7.6rem, 118px);
+  min-height: var(--tap-min);
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-size: 0.95rem;
+  white-space: nowrap;
+}
+
+.help-section {
+  padding-block: 6px;
+  border-bottom: 1px solid var(--line);
+}
+
+.help-btn-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.help-btn-grid button {
+  font-size: 0.88rem;
+  padding: 8px 10px;
+  text-align: center;
+  white-space: normal;
+  line-height: 1.25;
+}
+
+.danger-zone {
+  margin-top: 6px;
+}
+
+.confirm-row {
+  margin-top: 6px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--urgent-bg);
+  color: var(--urgent);
+  font-size: 0.88rem;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.confirm-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+#update[hidden], [hidden] {
+  display: none !important;
+}
+
+#update {
+  width: 100%;
+  min-height: var(--tap-min);
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-alt);
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+#update:disabled { opacity: 0.6; }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.9rem; }
+
+#offline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--tap-min);
+  margin-top: 8px;
+  margin-bottom: 6px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-alt);
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.92rem;
+  overflow-wrap: anywhere;
+}
+
+#offline small {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+#versions {
+  margin-block: 10px;
+  border-block: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+#versions summary {
+  display: list-item;
+  margin: 0;
+  padding-block: 10px;
+  min-height: var(--tap-min);
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+#versions[open] { padding-bottom: 10px; }
+.current-version { font-weight: 600; font-size: 0.92rem; margin-bottom: 4px; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.85rem; color: var(--muted); }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a, #allVersions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+  background: var(--surface-alt);
+  text-decoration: none;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  min-width: 48px;
+  min-height: var(--tap-min);
+}
+#allVersions { width: 100%; margin-top: 6px; }
+
+footer {
+  margin-top: 14px;
+  padding-top: 8px;
+  font-size: 0.88rem;
+}
+
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.footer-links a {
+  min-height: var(--tap-min);
+  display: inline-flex;
+  align-items: center;
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.footer-links a:hover {
+  text-decoration: underline;
+}
+
+pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.8rem; }
+
+/* Top Layer Toast (R098 + R099 Undo) */
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.92rem;
+  max-width: min(92vw, 26rem);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.16s ease;
+}
+
+#toast:popover-open, #toast.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+#toast:not(:popover-open):not(.show) {
+  display: none;
+}
+
+#toastUndo {
+  min-height: 36px;
+  padding: 4px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  background: transparent;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.86rem;
+  white-space: nowrap;
+}
+
+#toastUndo:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 780px) {
+  .trial-card {
+    grid-template-columns: 76px minmax(0, 1fr);
+    gap: 12px;
+    padding: 12px 14px;
+  }
+
+  .trial-actions {
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    border-top: 1px solid var(--surface-alt);
+    padding-top: 10px;
+  }
+
+  .card-btn-ics {
+    flex: 1 1 auto;
+  }
+}
+
+/* Mobile Layout (390x844 and narrow windows) */
+@media (max-width: 640px) {
+  .summary-card {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .summary-card .btn-primary {
+    width: 100%;
+  }
+
+  .field-row,
+  .field-row-3 {
+    grid-template-columns: 1fr;
+  }
+
+  .help-btn-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dialog-actions {
+    gap: 6px;
+  }
+
+  .dialog-actions .btn-primary {
+    flex: 1 1 auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <h1 id="appTitle" data-text="appTitle">Trial Countdown</h1>
+        <small id="version" class="version-line" dir="ltr"><span id="releaseTag">v001</span><span class="beta-tag"> · Beta</span><span class="author-tag"> by TaiOne</span></small>
+      </div>
+      <button id="help" class="icon-btn help-btn" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+    </header>
+
+    <main>
+      <section class="summary-card" aria-label="Overview">
+        <div class="summary-main">
+          <div class="summary-eyebrow" data-text="summaryLabel">If left active</div>
+          <div id="summaryAmount" class="summary-amount" dir="ltr">$0.00</div>
+          <div id="summaryMeta" class="summary-meta"></div>
+          <div id="summaryBreakdown" class="summary-breakdown" hidden></div>
+        </div>
+        <button id="addTrial" class="btn-primary" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          <span data-text="addTrial">Add trial</span>
+        </button>
+      </section>
+
+      <div class="toolbar">
+        <div class="tabs" role="tablist" aria-label="Trial status">
+          <button id="tabActive" class="tab-btn is-active" type="button" role="tab" aria-selected="true">
+            <span data-text="tabActive">Active</span>
+            <span id="activeCount" class="tab-count" dir="ltr">0</span>
+          </button>
+          <button id="tabCanceled" class="tab-btn" type="button" role="tab" aria-selected="false">
+            <span data-text="tabCanceled">Canceled</span>
+            <span id="canceledCount" class="tab-count" dir="ltr">0</span>
+          </button>
+        </div>
+        <button id="exportAllIcs" class="btn-ghost" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M8 2v4M16 2v4M3 10h18M12 14v5M9.5 16.5 12 19l2.5-2.5"/></svg>
+          <span data-text="exportAllIcs">Export all .ics</span>
+        </button>
+      </div>
+
+      <p id="sampleBanner" class="sample-banner" hidden></p>
+
+      <ul id="trialList" class="trial-list" aria-live="polite"></ul>
+
+      <section id="emptyState" class="empty-state" hidden>
+        <p id="emptyTitle" class="empty-title"></p>
+        <p id="emptyDesc" class="empty-desc"></p>
+        <div class="empty-actions">
+          <button id="loadSamplesEmpty" class="btn-secondary" type="button" data-text="loadSamples">Load sample trials</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="editorDialog" aria-labelledby="editorTitle">
+    <form method="dialog" class="dialog-head">
+      <h2 id="editorTitle" data-text="editorAddTitle">Add free trial</h2>
+      <button id="closeEditor" class="icon-btn" aria-label="Close">×</button>
+    </form>
+    <form id="trialForm" class="trial-form" novalidate>
+      <div class="field">
+        <label for="fieldName" data-text="fieldName">Service name</label>
+        <input id="fieldName" type="text" maxlength="80" autocomplete="off" required>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="fieldEndDate" data-text="fieldEndDate">Trial ends / bills on</label>
+          <input id="fieldEndDate" type="date" required>
+        </div>
+        <div class="field">
+          <label for="fieldRemindDays" data-text="fieldRemindDays">Remind before</label>
+          <select id="fieldRemindDays">
+            <option value="1">1 day</option>
+            <option value="2" selected>2 days</option>
+            <option value="3">3 days</option>
+            <option value="5">5 days</option>
+            <option value="7">7 days</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field-row-3">
+        <div class="field field-amount">
+          <label for="fieldAmount" data-text="fieldAmount">Renewal price</label>
+          <input id="fieldAmount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00">
+        </div>
+        <div class="field">
+          <label for="fieldCurrency" data-text="fieldCurrency">Currency</label>
+          <select id="fieldCurrency">
+            <option value="USD">USD</option>
+            <option value="TWD">TWD</option>
+            <option value="EUR">EUR</option>
+            <option value="JPY">JPY</option>
+            <option value="GBP">GBP</option>
+            <option value="HKD">HKD</option>
+            <option value="SGD">SGD</option>
+            <option value="KRW">KRW</option>
+            <option value="CNY">CNY</option>
+            <option value="AUD">AUD</option>
+            <option value="CAD">CAD</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fieldCycle" data-text="fieldCycle">Cycle</label>
+          <select id="fieldCycle">
+            <option value="month">Monthly</option>
+            <option value="year">Yearly</option>
+            <option value="week">Weekly</option>
+            <option value="once">One-time</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="fieldCancelUrl" data-text="fieldCancelUrl">Cancel page URL (optional)</label>
+        <input id="fieldCancelUrl" type="url" maxlength="400" inputmode="url" placeholder="https://...">
+      </div>
+
+      <div class="field">
+        <label for="fieldNote" data-text="fieldNote">Note (optional)</label>
+        <input id="fieldNote" type="text" maxlength="160" autocomplete="off">
+      </div>
+
+      <p id="formError" class="form-error" role="alert" hidden></p>
+
+      <div class="dialog-actions">
+        <button id="deleteTrial" class="btn-danger-ghost" type="button" data-text="delete" hidden>Delete</button>
+        <span class="dialog-actions-spacer"></span>
+        <button id="cancelEdit" class="btn-secondary" type="button" data-text="cancel">Cancel</button>
+        <button id="saveTrial" class="btn-primary" type="submit" data-text="saveTrial">Save trial</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" class="icon-btn" aria-label="Close">×</button>
+    </form>
+
+    <div class="help-top-row">
+      <button id="shareApp" class="btn-secondary share-btn" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg>
+        <span data-text="shareApp">Share this tool</span>
+      </button>
+      <label class="lang-control">
+        <span class="sr-only" data-text="language">Language</span>
+        <select id="language" aria-label="Language"></select>
+      </label>
+    </div>
+
+    <section class="help-section">
+      <h3 data-text="dataTitle">Data &amp; Backup</h3>
+      <p data-text="dataDesc"></p>
+      <div class="help-btn-grid">
+        <button id="helpExportIcs" class="btn-secondary" type="button" data-text="exportAllIcs">Export all .ics</button>
+        <button id="exportJson" class="btn-secondary" type="button" data-text="exportJson">Export JSON backup</button>
+        <button id="importJsonBtn" class="btn-secondary" type="button" data-text="importJson">Import JSON backup</button>
+        <button id="loadSamplesBtn" class="btn-secondary" type="button" data-text="loadSamples">Load sample trials</button>
+      </div>
+      <input id="importJsonFile" type="file" accept=".json,application/json" hidden>
+      <div class="danger-zone">
+        <button id="clearAllBtn" class="btn-danger-ghost" type="button" data-text="clearAll">Clear all data</button>
+        <div id="confirmClearRow" class="confirm-row" hidden>
+          <span data-text="clearConfirm">Remove every saved trial on this device?</span>
+          <div class="confirm-actions">
+            <button id="confirmClearNo" class="btn-secondary" type="button" data-text="cancel">Cancel</button>
+            <button id="confirmClearYes" class="btn-danger" type="button" data-text="clearConfirmBtn">Clear all</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="tipsTitle">How reminders work</h3>
+      <p data-text="tipsCalendar"></p>
+      <p data-text="tipsPrivacy"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="updatesTitle">Updates &amp; offline copy</h3>
+    <p data-text="fixedVersion"></p>
+    </section>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreTools" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreTools">Explore more tools by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=trial-countdown&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastUndo" type="button" hidden data-text="undo">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "Trial Countdown",
+    "summaryLabel": "At risk if left active",
+    "summaryZero": "No active trials",
+    "summaryCount": "{n} active",
+    "summaryCountOne": "1 active",
+    "summarySoonest": "soonest in {d} days",
+    "summarySoonestOne": "soonest tomorrow",
+    "summaryToday": "due today",
+    "summaryOverdue": "{d} day(s) past due",
+    "summaryMixed": "Per cycle · grouped by currency",
+    "summaryMulti": "+ {list}",
+    "addTrial": "Add trial",
+    "tabActive": "Active",
+    "tabCanceled": "Canceled",
+    "exportAllIcs": "Export all .ics",
+    "sampleNote": "Showing editable sample trials. Edit or delete any item, or add your own.",
+    "loadSamples": "Load sample trials",
+    "editorAddTitle": "Add free trial",
+    "editorEditTitle": "Edit trial",
+    "fieldName": "Service name",
+    "namePlaceholder": "e.g. Cloud Storage Pro",
+    "fieldEndDate": "Trial ends / bills on",
+    "fieldRemindDays": "Remind before",
+    "fieldAmount": "Renewal price",
+    "fieldCurrency": "Currency",
+    "fieldCycle": "Cycle",
+    "fieldCancelUrl": "Cancel page URL (optional)",
+    "fieldNote": "Note (optional)",
+    "notePlaceholder": "e.g. Download backups before canceling",
+    "cycleMonth": "Monthly",
+    "cycleYear": "Yearly",
+    "cycleWeek": "Weekly",
+    "cycleOnce": "One-time",
+    "perMonth": "/ mo",
+    "perYear": "/ yr",
+    "perWeek": "/ wk",
+    "oneTime": "once",
+    "remindOption": "{d} days",
+    "remindOptionOne": "1 day",
+    "dayLeft": "day left",
+    "daysLeft": "days left",
+    "dueToday": "Ends today",
+    "overdueBy": "overdue",
+    "canceledLabel": "Canceled",
+    "endsOn": "Bills {date}",
+    "remindOn": "Remind {date} ({d}d early)",
+    "remindPassed": "Reminder due now",
+    "exportIcs": "Export .ics",
+    "cancelPage": "Cancel",
+    "markCanceled": "Mark canceled",
+    "restoreTrial": "Restore",
+    "editTrial": "Edit",
+    "delete": "Delete",
+    "cancel": "Cancel",
+    "saveTrial": "Save trial",
+    "undo": "Undo",
+    "noActiveTitle": "No active trials",
+    "noActiveDesc": "Add a free trial to track its renewal date and export a 2-day advance calendar reminder.",
+    "noCanceledTitle": "No canceled trials yet",
+    "noCanceledDesc": "Once you unsubscribe from a service, mark it canceled to keep a record here.",
+    "saved": "Trial saved.",
+    "deleted": "Deleted \"{name}\".",
+    "markedCanceled": "Marked \"{name}\" as canceled.",
+    "restored": "Restored \"{name}\" to active.",
+    "undone": "Action undone.",
+    "cleared": "All trials cleared.",
+    "samplesLoaded": "Loaded sample trials.",
+    "icsExported": "Calendar reminder saved ({date}).",
+    "icsExportedAll": "Exported {n} reminder(s) to .ics.",
+    "icsClampedToast": "Past reminder date moved to today ({date}).",
+    "icsNone": "No active trials to export.",
+    "jsonExported": "JSON backup downloaded.",
+    "jsonImported": "Imported {n} trial(s).",
+    "jsonInvalid": "Invalid backup file. Please choose a Trial Countdown JSON backup.",
+    "shareApp": "Share this tool",
+    "shareTitle": "Trial Countdown",
+    "shareText": "Track free trial end dates and export a 2-day advance .ics reminder. Zero ads, local-only.",
+    "shareCopied": "Link copied to clipboard.",
+    "shareFallback": "Copy link: {url}",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "dataTitle": "Data & Backup",
+    "dataDesc": "Everything stays in this browser only. Export a JSON backup before clearing browser data or switching devices.",
+    "exportJson": "Export JSON backup",
+    "importJson": "Import JSON backup",
+    "clearAll": "Clear all data",
+    "clearConfirm": "Remove every saved trial on this device?",
+    "clearConfirmBtn": "Clear all",
+    "tipsTitle": "How reminders work",
+    "tipsCalendar": "Tap Export .ics to download a standard calendar event (RFC 5545) scheduled 2 days before billing by default, with a 09:00 AM local alert and your cancel link inside. Open the downloaded file to add it to Apple Calendar, Google Calendar, or Outlook.",
+    "tipsPrivacy": "No account, no cloud sync, no ads. Your trial names, amounts, and links never leave your device.",
+    "updatesTitle": "Updates & offline copy",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add. Turn on “Open as Web App” if shown.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "moreTools": "Explore more tools by TaiOne ↗",
+    "feedback": "Report issue / suggestion / wish",
+    "errName": "Please enter a service name.",
+    "errDate": "Please choose a valid end date.",
+    "errAmount": "Please enter a valid renewal price (0 or higher).",
+    "errUrl": "Cancel link must start with https:// or http://.",
+    "errStorage": "Could not save to browser storage. Export a JSON backup to keep your list.",
+    "errCorrupt": "Saved data looked corrupted and was skipped safely.",
+    "errRuntime": "Something went wrong. Reload the page to continue.",
+    "icsCalName": "Trial Countdown",
+    "icsSummary": "Cancel free trial: {name}",
+    "icsEnds": "Trial ends / bills on: {date}",
+    "icsAmount": "Renewal price: {amt}",
+    "icsRemindNote": "Scheduled {d} day(s) before renewal.",
+    "icsClampedNotice": "The original reminder date had passed, so this event was moved to today.",
+    "icsCancelLink": "Cancel page: {url}",
+    "icsNote": "Note: {note}"
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "appTitle": "試用取消倒數",
+    "summaryLabel": "若未取消將扣款",
+    "summaryZero": "目前沒有進行中的試用",
+    "summaryCount": "{n} 筆進行中",
+    "summaryCountOne": "1 筆進行中",
+    "summarySoonest": "最快 {d} 天後到期",
+    "summarySoonestOne": "最快明天到期",
+    "summaryToday": "今天到期",
+    "summaryOverdue": "已逾期 {d} 天",
+    "summaryMixed": "依各方案幣別分開計算",
+    "summaryMulti": "另含 {list}",
+    "addTrial": "新增試用",
+    "tabActive": "進行中",
+    "tabCanceled": "已取消",
+    "exportAllIcs": "全部匯出 .ics",
+    "sampleNote": "目前顯示可編輯的範例資料，你可以直接修改、刪除或新增自己的試用。",
+    "loadSamples": "載入範例資料",
+    "editorAddTitle": "新增免費試用",
+    "editorEditTitle": "編輯試用項目",
+    "fieldName": "服務名稱",
+    "namePlaceholder": "例如：雲端空間 Pro",
+    "fieldEndDate": "試用到期／扣款日",
+    "fieldRemindDays": "提前提醒",
+    "fieldAmount": "續訂金額",
+    "fieldCurrency": "幣別",
+    "fieldCycle": "週期",
+    "fieldCancelUrl": "退訂網址（選填）",
+    "fieldNote": "備註（選填）",
+    "notePlaceholder": "例如：退訂前先下載備份檔",
+    "cycleMonth": "每月",
+    "cycleYear": "每年",
+    "cycleWeek": "每週",
+    "cycleOnce": "單次",
+    "perMonth": "/ 月",
+    "perYear": "/ 年",
+    "perWeek": "/ 週",
+    "oneTime": "單次",
+    "remindOption": "提前 {d} 天",
+    "remindOptionOne": "提前 1 天",
+    "dayLeft": "天後到期",
+    "daysLeft": "天後到期",
+    "dueToday": "今天到期",
+    "overdueBy": "已逾期",
+    "canceledLabel": "已取消",
+    "endsOn": "{date} 扣款",
+    "remindOn": "{date} 提醒（提前 {d} 天）",
+    "remindPassed": "已到提醒時間",
+    "exportIcs": "匯出 .ics",
+    "cancelPage": "前往退訂",
+    "markCanceled": "標記已取消",
+    "restoreTrial": "移回進行中",
+    "editTrial": "編輯",
+    "delete": "刪除",
+    "cancel": "取消",
+    "saveTrial": "儲存試用",
+    "undo": "復原",
+    "noActiveTitle": "目前沒有進行中的試用",
+    "noActiveDesc": "登錄試用到期日與扣款金額，一鍵匯出提前 2 天的行事曆提醒。",
+    "noCanceledTitle": "還沒有已取消的紀錄",
+    "noCanceledDesc": "完成退訂後可標記為已取消，留存紀錄安心對帳。",
+    "saved": "已儲存試用項目。",
+    "deleted": "已刪除「{name}」。",
+    "markedCanceled": "已將「{name}」標記為已取消。",
+    "restored": "已將「{name}」移回進行中。",
+    "undone": "已復原剛才的操作。",
+    "cleared": "已清空所有資料。",
+    "samplesLoaded": "已載入範例資料。",
+    "icsExported": "已匯出行事曆提醒（{date}）。",
+    "icsExportedAll": "已匯出 {n} 筆提醒（.ics）。",
+    "icsClampedToast": "原提醒日已過，已改排今天提醒（{date}）。",
+    "icsNone": "目前沒有可匯出的進行中項目。",
+    "jsonExported": "已下載 JSON 備份檔。",
+    "jsonImported": "已匯入 {n} 筆試用項目。",
+    "jsonInvalid": "備份檔格式不正確，請選擇本工具匯出的 JSON 檔。",
+    "shareApp": "分享這個工具",
+    "shareTitle": "試用取消倒數",
+    "shareText": "登錄免費試用到期日、扣款額與退訂連結，一鍵匯出提前 2 天行事曆提醒（.ics）。免登入、零廣告、純本機保存。",
+    "shareCopied": "已複製工具連結。",
+    "shareFallback": "請手動複製連結：{url}",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明",
+    "close": "關閉",
+    "dataTitle": "資料與備份",
+    "dataDesc": "所有資料只保存在你的瀏覽器本機。清除瀏覽器資料或換裝置前，請先匯出 JSON 備份。",
+    "exportJson": "匯出 JSON 備份",
+    "importJson": "匯入 JSON 備份",
+    "clearAll": "清空所有資料",
+    "clearConfirm": "確定要移除此裝置上儲存的所有試用紀錄嗎？",
+    "clearConfirmBtn": "確定清空",
+    "tipsTitle": "提醒與隱私說明",
+    "tipsCalendar": "點擊「匯出 .ics」會產生標準行事曆檔案（RFC 5545），預設排在扣款日前 2 天的早上 09:00 跳出通知，並內附退訂網址。打開檔案即可加入 Apple 行事曆、Google 日曆或 Outlook。",
+    "tipsPrivacy": "免註冊、不連雲端、零廣告。你輸入的服務名稱、金額與退訂連結不會離開本機裝置。",
+    "updatesTitle": "更新與離線單檔",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」，若出現「打開為網頁 App」請開啟。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
+    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "moreTools": "查看 TaiOne 的其他應用程式 ↗",
+    "feedback": "回報問題／建議／敲碗",
+    "errName": "請輸入服務名稱。",
+    "errDate": "請選擇有效的到期日。",
+    "errAmount": "請輸入大於或等於 0 的續訂金額。",
+    "errUrl": "退訂網址須以 https:// 或 http:// 開頭。",
+    "errStorage": "無法寫入瀏覽器儲存空間，建議匯出 JSON 備份以免資料遺失。",
+    "errCorrupt": "偵測到損毀的舊資料，已安全略過避免當機。",
+    "errRuntime": "發生非預期錯誤，請重新載入頁面。",
+    "icsCalName": "試用取消倒數",
+    "icsSummary": "取消免費試用：{name}",
+    "icsEnds": "試用到期／扣款日：{date}",
+    "icsAmount": "續訂金額：{amt}",
+    "icsRemindNote": "已設定提前 {d} 天提醒。",
+    "icsClampedNotice": "原提醒日已過，已調整至今日提醒。",
+    "icsCancelLink": "退訂連結：{url}",
+    "icsNote": "備註：{note}"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = String(tag).toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'en';
+    return parts.some(p => ['tw', 'hk', 'mo'].includes(p)) ? 'zh-TW' : 'en';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Calendar math and RFC 5545 .ics export helpers (local-calendar-day accurate, zero dependencies).
+const TrialIcs = (() => {
+  const DAY_MS = 86400000;
+  const encoder = typeof TextEncoder !== 'undefined' ? new TextEncoder() : null;
+
+  function pad2(n) {
+    return String(n).padStart(2, '0');
+  }
+
+  function todayIso(now = new Date()) {
+    return now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate());
+  }
+
+  function isValidIsoDate(iso) {
+    if (typeof iso !== 'string') return false;
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+    if (!m) return false;
+    const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+    if (mo < 1 || mo > 12 || d < 1 || d > 31) return false;
+    const dt = new Date(Date.UTC(y, mo - 1, d));
+    return dt.getUTCFullYear() === y && dt.getUTCMonth() === mo - 1 && dt.getUTCDate() === d;
+  }
+
+  function parseUtcMidnight(iso) {
+    if (!isValidIsoDate(iso)) return null;
+    const [y, mo, d] = iso.split('-').map(Number);
+    return Date.UTC(y, mo - 1, d);
+  }
+
+  function formatUtcIso(ms) {
+    const dt = new Date(ms);
+    return dt.getUTCFullYear() + '-' + pad2(dt.getUTCMonth() + 1) + '-' + pad2(dt.getUTCDate());
+  }
+
+  function addDaysIso(iso, delta) {
+    const base = parseUtcMidnight(iso);
+    if (base === null) return '';
+    return formatUtcIso(base + Math.trunc(delta) * DAY_MS);
+  }
+
+  function daysBetweenIso(fromIso, toIso) {
+    const a = parseUtcMidnight(fromIso);
+    const b = parseUtcMidnight(toIso);
+    if (a === null || b === null) return 0;
+    return Math.round((b - a) / DAY_MS);
+  }
+
+  function toCompactDate(iso) {
+    return iso.replaceAll('-', '');
+  }
+
+  function formatDtStamp(now = new Date()) {
+    return now.getUTCFullYear() +
+      pad2(now.getUTCMonth() + 1) +
+      pad2(now.getUTCDate()) + 'T' +
+      pad2(now.getUTCHours()) +
+      pad2(now.getUTCMinutes()) +
+      pad2(now.getUTCSeconds()) + 'Z';
+  }
+
+  // Allow only http(s) URLs. Empty returns ''. Invalid/unsafe schemes return null.
+  function safeHttpUrl(raw) {
+    const trimmed = String(raw ?? '').trim();
+    if (!trimmed) return '';
+    let candidate = trimmed;
+    if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(candidate)) {
+      if (/^[^\s/]+\.[^\s]+/.test(candidate)) candidate = 'https://' + candidate;
+      else return null;
+    }
+    try {
+      const u = new URL(candidate);
+      if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
+      return u.href;
+    } catch {
+      return null;
+    }
+  }
+
+  function escapeIcsText(value) {
+    return String(value ?? '')
+      .replaceAll('\\', '\\\\')
+      .replaceAll('\r\n', '\\n')
+      .replaceAll('\r', '\\n')
+      .replaceAll('\n', '\\n')
+      .replaceAll(';', '\\;')
+      .replaceAll(',', '\\,');
+  }
+
+  function utf8ByteLength(ch) {
+    if (encoder) return encoder.encode(ch).length;
+    const cp = ch.codePointAt(0);
+    if (cp <= 0x7f) return 1;
+    if (cp <= 0x7ff) return 2;
+    if (cp <= 0xffff) return 3;
+    return 4;
+  }
+
+  // RFC 5545 section 3.1: fold lines at <= 75 UTF-8 octets without breaking code points.
+  function foldIcsLine(line) {
+    const chars = Array.from(line);
+    const out = [];
+    let current = '';
+    let bytes = 0;
+    let maxBytes = 75;
+    for (const ch of chars) {
+      const len = utf8ByteLength(ch);
+      if (bytes + len > maxBytes && current.length > 0) {
+        out.push(current);
+        current = ' ' + ch;
+        bytes = 1 + len;
+      } else {
+        current += ch;
+        bytes += len;
+      }
+    }
+    if (current.length > 0 || out.length === 0) out.push(current);
+    return out.join('\r\n');
+  }
+
+  function slugifyFilename(name) {
+    const cleaned = String(name ?? '')
+      .trim()
+      .replace(/[^a-zA-Z0-9\u4e00-\u9fff-]+/g, '-')
+      .replace(/-+/g, '-')
+      .replace(/^-|-$/g, '')
+      .slice(0, 40);
+    return cleaned || 'trial';
+  }
+
+  function buildEventLines(trial, options) {
+    const { today, stamp, labels } = options;
+    const remindDays = Number.isFinite(Number(trial.remindDays)) ? Math.max(0, Math.min(30, Math.trunc(Number(trial.remindDays)))) : 2;
+    const rawReminderDate = addDaysIso(trial.endDate, -remindDays);
+    const eventDate = rawReminderDate < today ? today : rawReminderDate;
+    const endExclusive = addDaysIso(eventDate, 1);
+
+    const amountText = options.formatAmount ? options.formatAmount(trial.amount, trial.currency, trial.cycle) : (trial.currency + ' ' + Number(trial.amount || 0).toFixed(2));
+    const summary = labels.icsSummary(trial.name);
+    const descParts = [
+      labels.icsEnds(trial.endDate),
+      labels.icsAmount(amountText),
+      labels.icsRemindNote(remindDays)
+    ];
+    if (rawReminderDate < today) descParts.push(labels.icsClampedNotice);
+    const cleanUrl = safeHttpUrl(trial.cancelUrl);
+    if (cleanUrl) descParts.push(labels.icsCancelLink(cleanUrl));
+    if (trial.note && String(trial.note).trim()) descParts.push(labels.icsNote(String(trial.note).trim()));
+
+    const uidSafe = String(trial.id || 'item').replace(/[^a-zA-Z0-9_-]/g, '');
+    const lines = [
+      'BEGIN:VEVENT',
+      'UID:trial-' + uidSafe + '-' + toCompactDate(trial.endDate) + '@trial-countdown.local',
+      'DTSTAMP:' + stamp,
+      'DTSTART;VALUE=DATE:' + toCompactDate(eventDate),
+      'DTEND;VALUE=DATE:' + toCompactDate(endExclusive),
+      'SUMMARY:' + escapeIcsText(summary),
+      'DESCRIPTION:' + escapeIcsText(descParts.join('\n')),
+      'STATUS:CONFIRMED',
+      'TRANSP:TRANSPARENT'
+    ];
+    if (cleanUrl) lines.push('URL:' + cleanUrl);
+    lines.push(
+      'BEGIN:VALARM',
+      'ACTION:DISPLAY',
+      'TRIGGER:PT9H',
+      'DESCRIPTION:' + escapeIcsText(summary),
+      'END:VALARM',
+      'END:VEVENT'
+    );
+    return { lines, eventDate, clamped: rawReminderDate < today };
+  }
+
+  function buildTrialIcs(trials, options = {}) {
+    const today = isValidIsoDate(options.today) ? options.today : todayIso();
+    const stamp = options.stamp || formatDtStamp();
+    const labels = options.labels || {
+      calName: 'Trial Countdown',
+      icsSummary: name => 'Cancel free trial: ' + name,
+      icsEnds: date => 'Trial ends / bills on: ' + date,
+      icsAmount: amt => 'Renewal price: ' + amt,
+      icsRemindNote: d => 'Scheduled ' + d + ' day(s) before renewal.',
+      icsClampedNotice: 'Reminder date had already passed, so this event was moved to today.',
+      icsCancelLink: url => 'Cancel page: ' + url,
+      icsNote: note => 'Note: ' + note
+    };
+
+    const validTrials = (Array.isArray(trials) ? trials : []).filter(t => t && t.name && isValidIsoDate(t.endDate));
+    const lines = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//TaiOne//Trial Countdown//EN',
+      'CALSCALE:GREGORIAN',
+      'METHOD:PUBLISH',
+      'X-WR-CALNAME:' + escapeIcsText(labels.calName)
+    ];
+
+    const meta = [];
+    for (const trial of validTrials) {
+      const built = buildEventLines(trial, { today, stamp, labels, formatAmount: options.formatAmount });
+      lines.push(...built.lines);
+      meta.push({ id: trial.id, eventDate: built.eventDate, clamped: built.clamped });
+    }
+    lines.push('END:VCALENDAR');
+    return {
+      content: lines.map(foldIcsLine).join('\r\n') + '\r\n',
+      count: validTrials.length,
+      events: meta
+    };
+  }
+
+  return {
+    todayIso,
+    isValidIsoDate,
+    addDaysIso,
+    daysBetweenIso,
+    safeHttpUrl,
+    escapeIcsText,
+    foldIcsLine,
+    slugifyFilename,
+    buildTrialIcs
+  };
+})();
+
+if (typeof module !== 'undefined') module.exports = TrialIcs;
+</script>
+<script>
+'use strict';
+
+(() => {
+  const el = id => document.getElementById(id);
+  const DATA_KEY = 'trial-countdown.data.v1';
+  const LANG_KEY = 'trial-countdown.language';
+  const CURRENCIES = new Set(['USD', 'TWD', 'EUR', 'JPY', 'GBP', 'HKD', 'SGD', 'KRW', 'CNY', 'AUD', 'CAD']);
+  const CYCLES = new Set(['month', 'year', 'week', 'once']);
+  const ZERO_DEC = new Set(['TWD', 'JPY', 'KRW']);
+  const OFFICIAL_URL = 'https://peterkuo.github.io/trial-countdown/';
+
+  const helpDialog = el('helpDialog');
+  const editorDialog = el('editorDialog');
+  const languageSelect = el('language');
+  const toast = el('toast');
+  const toastText = el('toastText');
+  const toastUndo = el('toastUndo');
+
+  let toastTimer = 0;
+  let undoFn = null;
+  let activeTab = 'active';
+  let editingId = null;
+  let langChoice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+  try { langChoice ||= matchLanguage(localStorage.getItem(LANG_KEY)); } catch {}
+
+  const currentLang = () => langChoice || detectLanguage(navigator.languages, navigator.language);
+  const tr = (key, vars) => {
+    const dict = messages[currentLang()] || messages.en;
+    let out = dict[key] ?? messages.en[key] ?? key;
+    if (vars) {
+      for (const [k, v] of Object.entries(vars)) out = out.replaceAll('{' + k + '}', String(v));
+    }
+    return out;
+  };
+
+  function showToast(message, options = {}) {
+    if (!toast || !toastText) return;
+    clearTimeout(toastTimer);
+    undoFn = typeof options.onUndo === 'function' ? options.onUndo : null;
+    toastText.textContent = String(message ?? '');
+    if (toastUndo) {
+      toastUndo.hidden = !undoFn;
+      toastUndo.textContent = tr('undo');
+    }
+    if (typeof toast.showPopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+      try { toast.showPopover(); } catch {}
+    }
+    toast.classList.add('show');
+    const duration = undoFn ? 4500 : (options.durationMs ?? 2400);
+    toastTimer = setTimeout(hideToast, duration);
+  }
+
+  function hideToast() {
+    clearTimeout(toastTimer);
+    undoFn = null;
+    if (!toast) return;
+    toast.classList.remove('show');
+    if (toastUndo) toastUndo.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }
+
+  if (toastUndo) {
+    toastUndo.onclick = () => {
+      const fn = undoFn;
+      hideToast();
+      if (fn) {
+        fn();
+        showToast(tr('undone'), { durationMs: 1800 });
+      }
+    };
+  }
+
+  window.addEventListener('error', () => {
+    showToast(tr('errRuntime'), { durationMs: 4000 });
+  });
+  window.addEventListener('unhandledrejection', () => {
+    showToast(tr('errRuntime'), { durationMs: 4000 });
+  });
+
+  function makeId() {
+    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+      return 't_' + crypto.randomUUID().slice(0, 8);
+    }
+    return 't_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+  }
+
+  function defaultCurrency() {
+    return currentLang() === 'zh-TW' ? 'TWD' : 'USD';
+  }
+
+  function makeSampleTrials(lang) {
+    const today = TrialIcs.todayIso();
+    const isTw = lang === 'zh-TW';
+    if (isTw) {
+      return [
+        {
+          id: 'sample_stream',
+          name: '影音串流 Plus（範例）',
+          endDate: TrialIcs.addDaysIso(today, 1),
+          amount: 390,
+          currency: 'TWD',
+          cycle: 'month',
+          remindDays: 2,
+          cancelUrl: 'https://www.example.com/account',
+          note: '退訂前先確認離線片單',
+          status: 'active',
+          isSample: true,
+          createdAt: new Date().toISOString()
+        },
+        {
+          id: 'sample_cloud',
+          name: '雲端相簿 2TB（範例）',
+          endDate: TrialIcs.addDaysIso(today, 3),
+          amount: 90,
+          currency: 'TWD',
+          cycle: 'month',
+          remindDays: 2,
+          cancelUrl: 'https://www.example.com/subscriptions',
+          note: '手機系統訂閱內管理',
+          status: 'active',
+          isSample: true,
+          createdAt: new Date().toISOString()
+        },
+        {
+          id: 'sample_ai',
+          name: 'AI 筆記助手 Pro（範例）',
+          endDate: TrialIcs.addDaysIso(today, 6),
+          amount: 640,
+          currency: 'TWD',
+          cycle: 'month',
+          remindDays: 2,
+          cancelUrl: '',
+          note: '試寫完報告再決定是否續訂',
+          status: 'active',
+          isSample: true,
+          createdAt: new Date().toISOString()
+        },
+        {
+          id: 'sample_design',
+          name: '設計字體套件（範例）',
+          endDate: TrialIcs.addDaysIso(today, 14),
+          amount: 2990,
+          currency: 'TWD',
+          cycle: 'year',
+          remindDays: 2,
+          cancelUrl: 'https://www.example.com/billing',
+          note: '年繳金額較高，建議設行事曆',
+          status: 'active',
+          isSample: true,
+          createdAt: new Date().toISOString()
+        }
+      ];
+    }
+    return [
+      {
+        id: 'sample_stream',
+        name: 'StreamFlix Plus (Sample)',
+        endDate: TrialIcs.addDaysIso(today, 1),
+        amount: 15.99,
+        currency: 'USD',
+        cycle: 'month',
+        remindDays: 2,
+        cancelUrl: 'https://www.example.com/account',
+        note: 'Watch saved list before canceling',
+        status: 'active',
+        isSample: true,
+        createdAt: new Date().toISOString()
+      },
+      {
+        id: 'sample_cloud',
+        name: 'Cloud Vault 2TB (Sample)',
+        endDate: TrialIcs.addDaysIso(today, 3),
+        amount: 9.99,
+        currency: 'USD',
+        cycle: 'month',
+        remindDays: 2,
+        cancelUrl: 'https://www.example.com/subscriptions',
+        note: 'Managed inside app store subscriptions',
+        status: 'active',
+        isSample: true,
+        createdAt: new Date().toISOString()
+      },
+      {
+        id: 'sample_ai',
+        name: 'Writer AI Pro (Sample)',
+        endDate: TrialIcs.addDaysIso(today, 6),
+        amount: 20,
+        currency: 'USD',
+        cycle: 'month',
+        remindDays: 2,
+        cancelUrl: '',
+        note: 'Decide after testing project export',
+        status: 'active',
+        isSample: true,
+        createdAt: new Date().toISOString()
+      },
+      {
+        id: 'sample_design',
+        name: 'TypeKit Studio (Sample)',
+        endDate: TrialIcs.addDaysIso(today, 14),
+        amount: 99,
+        currency: 'USD',
+        cycle: 'year',
+        remindDays: 2,
+        cancelUrl: 'https://www.example.com/billing',
+        note: 'Annual renewal — export .ics reminder',
+        status: 'active',
+        isSample: true,
+        createdAt: new Date().toISOString()
+      }
+    ];
+  }
+
+  function sanitizeTrial(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    const name = String(raw.name ?? '').trim().slice(0, 80);
+    if (!name || !TrialIcs.isValidIsoDate(raw.endDate)) return null;
+    const amtNum = Number(raw.amount);
+    const amount = Number.isFinite(amtNum) && amtNum >= 0 ? Math.min(amtNum, 9999999) : 0;
+    const currency = CURRENCIES.has(raw.currency) ? raw.currency : 'USD';
+    const cycle = CYCLES.has(raw.cycle) ? raw.cycle : 'month';
+    const rd = Number(raw.remindDays);
+    const remindDays = Number.isFinite(rd) ? Math.max(0, Math.min(30, Math.trunc(rd))) : 2;
+    const cleanUrl = TrialIcs.safeHttpUrl(raw.cancelUrl);
+    const cancelUrl = cleanUrl === null ? '' : cleanUrl.slice(0, 400);
+    const note = String(raw.note ?? '').trim().slice(0, 160);
+    const status = raw.status === 'canceled' ? 'canceled' : 'active';
+    const id = typeof raw.id === 'string' && /^[a-zA-Z0-9_-]{1,64}$/.test(raw.id) ? raw.id : makeId();
+    return {
+      id,
+      name,
+      endDate: raw.endDate,
+      amount,
+      currency,
+      cycle,
+      remindDays,
+      cancelUrl,
+      note,
+      status,
+      isSample: Boolean(raw.isSample),
+      createdAt: typeof raw.createdAt === 'string' ? raw.createdAt : new Date().toISOString()
+    };
+  }
+
+  let corruptRecovered = false;
+  function loadState() {
+    let raw = null;
+    try {
+      raw = localStorage.getItem(DATA_KEY);
+    } catch {
+      return { schemaVersion: 1, sampleSeeded: true, trials: makeSampleTrials(currentLang()) };
+    }
+    if (raw === null) {
+      const seeded = { schemaVersion: 1, sampleSeeded: true, trials: makeSampleTrials(currentLang()) };
+      try { localStorage.setItem(DATA_KEY, JSON.stringify(seeded)); } catch {}
+      return seeded;
+    }
+    try {
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.trials)) {
+        throw Error('bad shape');
+      }
+      const trials = parsed.trials.map(sanitizeTrial).filter(Boolean);
+      return { schemaVersion: 1, sampleSeeded: Boolean(parsed.sampleSeeded), trials };
+    } catch {
+      corruptRecovered = true;
+      return { schemaVersion: 1, sampleSeeded: true, trials: [] };
+    }
+  }
+
+  let state = loadState();
+
+  function saveState() {
+    try {
+      localStorage.setItem(DATA_KEY, JSON.stringify({
+        schemaVersion: 1,
+        sampleSeeded: state.sampleSeeded,
+        trials: state.trials
+      }));
+      return true;
+    } catch {
+      showToast(tr('errStorage'), { durationMs: 3600 });
+      return false;
+    }
+  }
+
+  function cloneTrials() {
+    return state.trials.map(t => ({ ...t }));
+  }
+
+  function formatMoney(amount, currency) {
+    const val = Number.isFinite(Number(amount)) ? Number(amount) : 0;
+    const digits = ZERO_DEC.has(currency) ? 0 : 2;
+    if (currency === 'TWD') {
+      try {
+        return 'NT$' + new Intl.NumberFormat(currentLang(), {
+          minimumFractionDigits: 0,
+          maximumFractionDigits: 0
+        }).format(Math.round(val));
+      } catch {
+        return 'NT$' + Math.round(val);
+      }
+    }
+    try {
+      return new Intl.NumberFormat(currentLang(), {
+        style: 'currency',
+        currency,
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits
+      }).format(val);
+    } catch {
+      return currency + ' ' + val.toFixed(digits);
+    }
+  }
+
+  function formatAmountWithCycle(amount, currency, cycle) {
+    const money = formatMoney(amount, currency);
+    const suffixKey = cycle === 'year' ? 'perYear' : cycle === 'week' ? 'perWeek' : cycle === 'once' ? 'oneTime' : 'perMonth';
+    return money + ' ' + tr(suffixKey);
+  }
+
+  function formatDateDisplay(iso) {
+    if (!TrialIcs.isValidIsoDate(iso)) return iso;
+    const [y, m, d] = iso.split('-').map(Number);
+    try {
+      return new Intl.DateTimeFormat(currentLang(), {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric'
+      }).format(new Date(y, m - 1, d));
+    } catch {
+      return iso;
+    }
+  }
+
+  function svgIcon(name) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('width', '16');
+    svg.setAttribute('height', '16');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '1.9');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+    const paths = {
+      calendar: ['M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6z', 'M8 2v4M16 2v4M3 10h18M12 14v5M9.5 16.5 12 19l2.5-2.5'],
+      check: ['M20 6 9 17l-5-5'],
+      undo: ['M3 7v6h6', 'M3 13a9 9 0 1 0 3-6.7L3 9'],
+      edit: ['M12 20h9', 'M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z'],
+      external: ['M15 3h6v6', 'M10 14 21 3', 'M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6']
+    };
+    for (const d of (paths[name] || [])) {
+      const p = document.createElementNS(ns, 'path');
+      p.setAttribute('d', d);
+      svg.appendChild(p);
+    }
+    return svg;
+  }
+
+  function urgencyOf(trial, today) {
+    if (trial.status === 'canceled') return 'canceled';
+    const diff = TrialIcs.daysBetweenIso(today, trial.endDate);
+    if (diff <= 2) return 'urgent';
+    if (diff <= 6) return 'soon';
+    return 'safe';
+  }
+
+  function triggerDownload(content, filename, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.setAttribute('href', url);
+    a.setAttribute('download', filename);
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    // Delay revoke so iOS Safari does not abort the download sheet.
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+
+  function icsLabels() {
+    return {
+      calName: tr('icsCalName'),
+      icsSummary: name => tr('icsSummary', { name }),
+      icsEnds: date => tr('icsEnds', { date }),
+      icsAmount: amt => tr('icsAmount', { amt }),
+      icsRemindNote: d => tr('icsRemindNote', { d }),
+      icsClampedNotice: tr('icsClampedNotice'),
+      icsCancelLink: url => tr('icsCancelLink', { url }),
+      icsNote: note => tr('icsNote', { note })
+    };
+  }
+
+  function exportTrialsIcs(trials, filename) {
+    if (!trials.length) {
+      showToast(tr('icsNone'));
+      return;
+    }
+    const result = TrialIcs.buildTrialIcs(trials, {
+      labels: icsLabels(),
+      formatAmount: formatAmountWithCycle
+    });
+    triggerDownload(result.content, filename, 'text/calendar;charset=utf-8');
+    if (result.count === 1) {
+      const ev = result.events[0];
+      showToast(ev.clamped
+        ? tr('icsClampedToast', { date: formatDateDisplay(ev.eventDate) })
+        : tr('icsExported', { date: formatDateDisplay(ev.eventDate) }));
+    } else {
+      showToast(tr('icsExportedAll', { n: result.count }));
+    }
+  }
+
+  function render() {
+    const today = TrialIcs.todayIso();
+    const active = state.trials
+      .filter(t => t.status === 'active')
+      .sort((a, b) => a.endDate.localeCompare(b.endDate) || a.name.localeCompare(b.name));
+    const canceled = state.trials
+      .filter(t => t.status === 'canceled')
+      .sort((a, b) => b.endDate.localeCompare(a.endDate) || a.name.localeCompare(b.name));
+
+    el('activeCount').textContent = String(active.length);
+    el('canceledCount').textContent = String(canceled.length);
+    el('exportAllIcs').disabled = active.length === 0;
+    el('helpExportIcs').disabled = active.length === 0;
+
+    // Summary totals grouped by currency (never mix currencies incorrectly)
+    const totals = new Map();
+    for (const t of active) {
+      totals.set(t.currency, (totals.get(t.currency) || 0) + (Number(t.amount) || 0));
+    }
+    if (active.length === 0) {
+      el('summaryAmount').textContent = formatMoney(0, defaultCurrency());
+      el('summaryMeta').textContent = tr('summaryZero');
+      el('summaryBreakdown').hidden = true;
+    } else {
+      const entries = [...totals.entries()].sort((a, b) => b[1] - a[1]);
+      el('summaryAmount').textContent = formatMoney(entries[0][1], entries[0][0]);
+      if (entries.length > 1) {
+        const rest = entries.slice(1).map(([c, v]) => formatMoney(v, c)).join(' · ');
+        el('summaryBreakdown').textContent = tr('summaryMulti', { list: rest });
+        el('summaryBreakdown').hidden = false;
+      } else {
+        el('summaryBreakdown').hidden = true;
+      }
+      const soonest = TrialIcs.daysBetweenIso(today, active[0].endDate);
+      const countText = active.length === 1 ? tr('summaryCountOne') : tr('summaryCount', { n: active.length });
+      let timing = '';
+      if (soonest < 0) timing = tr('summaryOverdue', { d: Math.abs(soonest) });
+      else if (soonest === 0) timing = tr('summaryToday');
+      else if (soonest === 1) timing = tr('summarySoonestOne');
+      else timing = tr('summarySoonest', { d: soonest });
+      el('summaryMeta').textContent = countText + ' · ' + timing;
+    }
+
+    // Tabs
+    const tabActive = el('tabActive');
+    const tabCanceled = el('tabCanceled');
+    tabActive.classList.toggle('is-active', activeTab === 'active');
+    tabActive.setAttribute('aria-selected', String(activeTab === 'active'));
+    tabCanceled.classList.toggle('is-active', activeTab === 'canceled');
+    tabCanceled.setAttribute('aria-selected', String(activeTab === 'canceled'));
+
+    const list = activeTab === 'active' ? active : canceled;
+    const sampleBanner = el('sampleBanner');
+    const hasSamples = activeTab === 'active' && list.some(t => t.isSample);
+    sampleBanner.hidden = !hasSamples;
+    if (hasSamples) sampleBanner.textContent = tr('sampleNote');
+
+    const ul = el('trialList');
+    ul.replaceChildren();
+    const empty = el('emptyState');
+
+    if (list.length === 0) {
+      empty.hidden = false;
+      el('emptyTitle').textContent = activeTab === 'active' ? tr('noActiveTitle') : tr('noCanceledTitle');
+      el('emptyDesc').textContent = activeTab === 'active' ? tr('noActiveDesc') : tr('noCanceledDesc');
+      el('loadSamplesEmpty').hidden = !(activeTab === 'active' && state.trials.length === 0);
+      return;
+    }
+    empty.hidden = true;
+
+    for (const trial of list) {
+      const li = document.createElement('li');
+      li.className = 'trial-card';
+      li.dataset.urgency = urgencyOf(trial, today);
+
+      const diff = TrialIcs.daysBetweenIso(today, trial.endDate);
+      const badge = document.createElement('div');
+      badge.className = 'countdown-box';
+      const num = document.createElement('span');
+      num.className = 'countdown-num';
+      const unit = document.createElement('span');
+      unit.className = 'countdown-unit';
+      if (trial.status === 'canceled') {
+        num.textContent = '✓';
+        unit.textContent = tr('canceledLabel');
+      } else if (diff < 0) {
+        num.textContent = String(diff);
+        unit.textContent = tr('overdueBy');
+      } else if (diff === 0) {
+        num.textContent = '0';
+        unit.textContent = tr('dueToday');
+      } else {
+        num.textContent = String(diff);
+        unit.textContent = diff === 1 ? tr('dayLeft') : tr('daysLeft');
+      }
+      badge.append(num, unit);
+
+      const body = document.createElement('div');
+      body.className = 'trial-body';
+
+      const titleRow = document.createElement('div');
+      titleRow.className = 'trial-title-row';
+      const nameSpan = document.createElement('span');
+      nameSpan.className = 'trial-name';
+      nameSpan.textContent = trial.name;
+      const priceSpan = document.createElement('span');
+      priceSpan.className = 'trial-price';
+      priceSpan.dir = 'ltr';
+      priceSpan.textContent = formatAmountWithCycle(trial.amount, trial.currency, trial.cycle);
+      titleRow.append(nameSpan, priceSpan);
+
+      const meta = document.createElement('div');
+      meta.className = 'trial-meta';
+      const endsSpan = document.createElement('span');
+      endsSpan.textContent = tr('endsOn', { date: formatDateDisplay(trial.endDate) });
+      meta.append(endsSpan);
+
+      if (trial.status === 'active') {
+        const remindIso = TrialIcs.addDaysIso(trial.endDate, -trial.remindDays);
+        const remSpan = document.createElement('span');
+        if (remindIso <= today) {
+          remSpan.className = 'is-passed';
+          remSpan.textContent = tr('remindPassed');
+        } else {
+          remSpan.textContent = tr('remindOn', { date: formatDateDisplay(remindIso), d: trial.remindDays });
+        }
+        meta.append(remSpan);
+      }
+      body.append(titleRow, meta);
+
+      if (trial.note) {
+        const noteP = document.createElement('p');
+        noteP.className = 'trial-note';
+        noteP.textContent = trial.note;
+        body.append(noteP);
+      }
+
+      const actions = document.createElement('div');
+      actions.className = 'trial-actions';
+
+      if (trial.status === 'active') {
+        const icsBtn = document.createElement('button');
+        icsBtn.type = 'button';
+        icsBtn.className = 'card-btn card-btn-ics';
+        icsBtn.append(svgIcon('calendar'));
+        const icsLabel = document.createElement('span');
+        icsLabel.textContent = tr('exportIcs');
+        icsBtn.append(icsLabel);
+        icsBtn.setAttribute('aria-label', tr('exportIcs') + ' — ' + trial.name);
+        icsBtn.onclick = () => {
+          const slug = TrialIcs.slugifyFilename(trial.name);
+          exportTrialsIcs([trial], 'cancel-' + slug + '.ics');
+        };
+        actions.append(icsBtn);
+      }
+
+      if (trial.cancelUrl) {
+        const clean = TrialIcs.safeHttpUrl(trial.cancelUrl);
+        if (clean) {
+          const link = document.createElement('a');
+          link.className = 'card-btn';
+          link.setAttribute('href', clean);
+          link.setAttribute('target', '_blank');
+          link.setAttribute('rel', 'noopener noreferrer');
+          const lbl = document.createElement('span');
+          lbl.textContent = tr('cancelPage');
+          link.append(lbl, svgIcon('external'));
+          link.setAttribute('aria-label', tr('cancelPage') + ' — ' + trial.name);
+          actions.append(link);
+        }
+      }
+
+      const toggleBtn = document.createElement('button');
+      toggleBtn.type = 'button';
+      toggleBtn.className = 'card-btn card-btn-icon';
+      const isCanceling = trial.status === 'active';
+      toggleBtn.append(svgIcon(isCanceling ? 'check' : 'undo'));
+      toggleBtn.title = isCanceling ? tr('markCanceled') : tr('restoreTrial');
+      toggleBtn.setAttribute('aria-label', (isCanceling ? tr('markCanceled') : tr('restoreTrial')) + ' — ' + trial.name);
+      toggleBtn.onclick = () => {
+        const prev = cloneTrials();
+        const target = state.trials.find(item => item.id === trial.id);
+        if (!target) return;
+        target.status = isCanceling ? 'canceled' : 'active';
+        target.isSample = false;
+        saveState();
+        render();
+        showToast(
+          tr(isCanceling ? 'markedCanceled' : 'restored', { name: trial.name }),
+          { onUndo: () => { state.trials = prev; saveState(); render(); } }
+        );
+      };
+      actions.append(toggleBtn);
+
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'card-btn card-btn-icon';
+      editBtn.append(svgIcon('edit'));
+      editBtn.title = tr('editTrial');
+      editBtn.setAttribute('aria-label', tr('editTrial') + ' — ' + trial.name);
+      editBtn.onclick = () => openEditor(trial);
+      actions.append(editBtn);
+
+      li.append(badge, body, actions);
+      ul.append(li);
+    }
+  }
+
+  function syncFormSelectLabels() {
+    const remind = el('fieldRemindDays');
+    for (const opt of remind.options) {
+      const d = Number(opt.value);
+      opt.textContent = d === 1 ? tr('remindOptionOne') : tr('remindOption', { d });
+    }
+    const cycle = el('fieldCycle');
+    const map = { month: 'cycleMonth', year: 'cycleYear', week: 'cycleWeek', once: 'cycleOnce' };
+    for (const opt of cycle.options) opt.textContent = tr(map[opt.value]);
+  }
+
+  function showFormError(msg) {
+    const err = el('formError');
+    if (!msg) {
+      err.hidden = true;
+      err.textContent = '';
+    } else {
+      err.hidden = false;
+      err.textContent = msg;
+    }
+  }
+
+  function openEditor(trial = null) {
+    editingId = trial ? trial.id : null;
+    syncFormSelectLabels();
+    el('editorTitle').textContent = trial ? tr('editorEditTitle') : tr('editorAddTitle');
+    el('fieldName').value = trial ? trial.name : '';
+    el('fieldName').placeholder = tr('namePlaceholder');
+    el('fieldEndDate').value = trial ? trial.endDate : TrialIcs.addDaysIso(TrialIcs.todayIso(), 7);
+    el('fieldRemindDays').value = String(trial ? trial.remindDays : 2);
+    el('fieldAmount').value = trial ? String(trial.amount) : '';
+    el('fieldCurrency').value = trial ? trial.currency : defaultCurrency();
+    el('fieldCycle').value = trial ? trial.cycle : 'month';
+    el('fieldCancelUrl').value = trial ? trial.cancelUrl : '';
+    el('fieldNote').value = trial ? trial.note : '';
+    el('fieldNote').placeholder = tr('notePlaceholder');
+    el('deleteTrial').hidden = !trial;
+    showFormError('');
+    if (!editorDialog.open) editorDialog.showModal();
+    setTimeout(() => el('fieldName').focus({ preventScroll: true }), 20);
+  }
+
+  el('addTrial').onclick = () => openEditor(null);
+  el('cancelEdit').onclick = () => editorDialog.close();
+
+  el('trialForm').onsubmit = event => {
+    event.preventDefault();
+    const name = el('fieldName').value.trim();
+    if (!name) {
+      showFormError(tr('errName'));
+      el('fieldName').focus();
+      return;
+    }
+    const endDate = el('fieldEndDate').value;
+    if (!TrialIcs.isValidIsoDate(endDate)) {
+      showFormError(tr('errDate'));
+      el('fieldEndDate').focus();
+      return;
+    }
+    const amtRaw = el('fieldAmount').value.trim();
+    const amount = amtRaw === '' ? 0 : Number(amtRaw);
+    if (!Number.isFinite(amount) || amount < 0 || amount > 9999999) {
+      showFormError(tr('errAmount'));
+      el('fieldAmount').focus();
+      return;
+    }
+    const cleanUrl = TrialIcs.safeHttpUrl(el('fieldCancelUrl').value);
+    if (cleanUrl === null) {
+      showFormError(tr('errUrl'));
+      el('fieldCancelUrl').focus();
+      return;
+    }
+    const remindDays = Number(el('fieldRemindDays').value) || 2;
+    const currency = el('fieldCurrency').value;
+    const cycle = el('fieldCycle').value;
+    const note = el('fieldNote').value.trim().slice(0, 160);
+
+    if (editingId) {
+      const idx = state.trials.findIndex(t => t.id === editingId);
+      if (idx >= 0) {
+        state.trials[idx] = {
+          ...state.trials[idx],
+          name,
+          endDate,
+          amount,
+          currency,
+          cycle,
+          remindDays,
+          cancelUrl: cleanUrl,
+          note,
+          isSample: false
+        };
+      }
+    } else {
+      state.trials.push({
+        id: makeId(),
+        name,
+        endDate,
+        amount,
+        currency,
+        cycle,
+        remindDays,
+        cancelUrl: cleanUrl,
+        note,
+        status: 'active',
+        isSample: false,
+        createdAt: new Date().toISOString()
+      });
+      activeTab = 'active';
+    }
+    saveState();
+    editorDialog.close();
+    render();
+    showToast(tr('saved'));
+  };
+
+  el('deleteTrial').onclick = () => {
+    if (!editingId) return;
+    const prev = cloneTrials();
+    const target = state.trials.find(t => t.id === editingId);
+    if (!target) return;
+    state.trials = state.trials.filter(t => t.id !== editingId);
+    saveState();
+    editorDialog.close();
+    render();
+    showToast(tr('deleted', { name: target.name }), {
+      onUndo: () => { state.trials = prev; saveState(); render(); }
+    });
+  };
+
+  // Tabs & bulk export
+  el('tabActive').onclick = () => { activeTab = 'active'; render(); };
+  el('tabCanceled').onclick = () => { activeTab = 'canceled'; render(); };
+
+  function handleExportAllIcs() {
+    const active = state.trials
+      .filter(t => t.status === 'active')
+      .sort((a, b) => a.endDate.localeCompare(b.endDate));
+    exportTrialsIcs(active, 'trial-countdown-reminders.ics');
+  }
+  el('exportAllIcs').onclick = handleExportAllIcs;
+  el('helpExportIcs').onclick = handleExportAllIcs;
+
+  // Samples
+  function loadSamples() {
+    const prev = cloneTrials();
+    const samples = makeSampleTrials(currentLang());
+    const existingIds = new Set(state.trials.map(t => t.id));
+    for (const s of samples) {
+      if (!existingIds.has(s.id)) state.trials.push(s);
+    }
+    state.sampleSeeded = true;
+    activeTab = 'active';
+    saveState();
+    render();
+    showToast(tr('samplesLoaded'), {
+      onUndo: () => { state.trials = prev; saveState(); render(); }
+    });
+  }
+  el('loadSamplesEmpty').onclick = loadSamples;
+  el('loadSamplesBtn').onclick = () => {
+    loadSamples();
+    if (helpDialog.open) helpDialog.close();
+  };
+
+  // JSON Backup & Restore
+  el('exportJson').onclick = () => {
+    const payload = JSON.stringify({
+      app: 'trial-countdown',
+      schemaVersion: 1,
+      exportedAt: new Date().toISOString(),
+      trials: state.trials
+    }, null, 2);
+    const filename = 'trial-countdown-backup-' + TrialIcs.todayIso() + '.json';
+    triggerDownload(payload, filename, 'application/json;charset=utf-8');
+    showToast(tr('jsonExported'));
+  };
+
+  el('importJsonBtn').onclick = () => el('importJsonFile').click();
+  el('importJsonFile').onchange = async event => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.trials) ? parsed.trials : null);
+      if (!list) throw Error('invalid');
+      const incoming = list.map(sanitizeTrial).filter(Boolean);
+      if (list.length > 0 && incoming.length === 0) throw Error('invalid');
+      const prev = cloneTrials();
+      const byId = new Map(state.trials.map(t => [t.id, t]));
+      for (const item of incoming) byId.set(item.id, item);
+      state.trials = [...byId.values()];
+      state.sampleSeeded = true;
+      saveState();
+      render();
+      showToast(tr('jsonImported', { n: incoming.length }), {
+        onUndo: () => { state.trials = prev; saveState(); render(); }
+      });
+    } catch {
+      showToast(tr('jsonInvalid'), { durationMs: 3600 });
+    }
+  };
+
+  // Clear all (two-step inline confirmation + Undo)
+  el('clearAllBtn').onclick = () => {
+    el('confirmClearRow').hidden = false;
+  };
+  el('confirmClearNo').onclick = () => {
+    el('confirmClearRow').hidden = true;
+  };
+  el('confirmClearYes').onclick = () => {
+    const prev = cloneTrials();
+    el('confirmClearRow').hidden = true;
+    state.trials = [];
+    state.sampleSeeded = true;
+    saveState();
+    render();
+    showToast(tr('cleared'), {
+      onUndo: () => { state.trials = prev; saveState(); render(); }
+    });
+  };
+
+  // Share (R053 — placed inside Help top row for personal utility)
+  el('shareApp').onclick = async () => {
+    const shareUrl = location.protocol === 'file:' ? OFFICIAL_URL : (location.origin === 'https://peterkuo.github.io' ? OFFICIAL_URL : location.href.split('#')[0].split('?')[0]);
+    const data = { title: tr('shareTitle'), text: tr('shareText'), url: shareUrl };
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share(data);
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    const copyText = tr('shareText') + ' ' + shareUrl;
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(copyText);
+        showToast(tr('shareCopied'));
+        return;
+      } catch {}
+    }
+    showToast(tr('shareFallback', { url: shareUrl }), { durationMs: 4200 });
+  };
+
+  // Help dialog & language selector
+  languageSelect.add(new Option('', 'auto'));
+  for (const [code, dict] of Object.entries(messages)) {
+    languageSelect.add(new Option(dict.name, code));
+  }
+
+  function translate() {
+    const code = currentLang();
+    const t = messages[code] || messages.en;
+    document.documentElement.lang = code;
+    document.documentElement.dir = 'ltr';
+    document.title = t.appTitle;
+    languageSelect.options[0].textContent = t.auto;
+    languageSelect.value = langChoice || 'auto';
+    el('language').setAttribute('aria-label', t.language);
+    el('help').setAttribute('aria-label', t.help);
+    el('close').setAttribute('aria-label', t.close);
+    el('closeEditor').setAttribute('aria-label', t.close);
+    el('releaseTag').textContent = RELEASE;
+    for (const node of document.querySelectorAll('[data-text]')) {
+      const key = node.dataset.text;
+      if (t[key] !== undefined) node.textContent = t[key];
+    }
+    const fb = el('feedback');
+    if (fb) {
+      const params = new URLSearchParams({ app: 'trial-countdown', v: RELEASE, lang: code });
+      fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+    }
+    syncFormSelectLabels();
+    render();
+  }
+
+  languageSelect.onchange = () => {
+    langChoice = matchLanguage(languageSelect.value);
+    try {
+      if (langChoice) localStorage.setItem(LANG_KEY, langChoice);
+      else localStorage.removeItem(LANG_KEY);
+    } catch {}
+    if (location.protocol !== 'file:') {
+      const url = new URL(location.href);
+      url.searchParams.delete('lang');
+      history.replaceState(null, '', url);
+    }
+    translate();
+  };
+
+  window.addEventListener('languagechange', () => {
+    if (!langChoice) translate();
+  });
+
+  el('help').onclick = () => {
+    el('confirmClearRow').hidden = true;
+    if (!helpDialog.open) helpDialog.showModal();
+  };
+
+  document.addEventListener('keydown', event => {
+    if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      const tag = (document.activeElement?.tagName || '').toLowerCase();
+      if (['input', 'textarea', 'select'].includes(tag)) return;
+      if (!editorDialog.open && !helpDialog.open) {
+        event.preventDefault();
+        el('confirmClearRow').hidden = true;
+        helpDialog.showModal();
+      }
+    }
+  });
+
+  translate();
+  if (corruptRecovered) {
+    setTimeout(() => showToast(tr('errCorrupt'), { durationMs: 4000 }), 120);
+  }
+})();
+</script>
+</body>
+</html>
